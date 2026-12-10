@@ -1,0 +1,20 @@
+{
+  "name": "opr-portal",
+  "version": "0.1.0",
+  "description": "플래드랩스 포털의 업무 티켓, 데일리 로그, 재직증명서를 사용합니다.",
+  "author": { "name": "Plaid Labs" },
+  "homepage": "https://portal.plaidlabs.ai",
+  "repository": "https://github.com/plaid-ai/potral-plugin",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "플래드랩스 포털",
+    "shortDescription": "내 업무, 데일리 로그, 재직증명서",
+    "developerName": "Plaid Labs",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "brandColor": "#4286FF",
+    "composerIcon": "./assets/portal.png",
+    "logo": "./assets/portal.png",
+    "defaultPrompt": ["내가 맡은 업무 티켓을 보여줘."]
+  }
+}

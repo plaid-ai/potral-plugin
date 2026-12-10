@@ -1,0 +1,10 @@
+{
+  "name": "plaid-portal",
+  "interface": { "displayName": "Plaid Labs Portal" },
+  "plugins": [{
+    "name": "opr-portal",
+    "source": { "source": "local", "path": "./plugins/opr-portal" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Productivity"
+  }]
+}

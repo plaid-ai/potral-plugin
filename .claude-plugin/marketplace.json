@@ -1,0 +1,6 @@
+{
+  "name": "plaid-portal",
+  "description": "플래드랩스 운영 포털의 직원용 플러그인",
+  "owner": { "name": "Plaid Labs" },
+  "plugins": [{ "name": "opr-portal", "source": "./plugins/opr-portal" }]
+}

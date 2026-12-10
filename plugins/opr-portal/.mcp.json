@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "opr-portal": {
+      "type": "http",
+      "url": "https://portal.plaidlabs.ai/mcp",
+      "oauth": { "clientId": "opr-portal-plugin", "callbackPort": 38577 }
+    }
+  }
+}
