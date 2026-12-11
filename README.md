@@ -27,6 +27,8 @@ codex plugin add opr-portal@plaid-portal
 
 처음 사용하는 직원은 웹 포털에서 먼저 회사 계정으로 로그인해 직원 연결을 마칩니다. 플러그인에서도 같은 계정을 선택한 뒤 “내가 맡은 업무 티켓을 보여줘”로 연결을 확인할 수 있습니다. 브라우저 인증 후 결과는 해당 클라이언트로 돌아옵니다. [포털 로그인](https://portal.plaidlabs.ai/login)
 
+Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 기기의 연결을 종료하려면 `codex mcp logout opr-portal`을 실행하세요.
+
 | 기능 | MCP 도구 |
 | --- | --- |
 | 티켓 목록과 상세 조회 | `work_list`, `work_get` |

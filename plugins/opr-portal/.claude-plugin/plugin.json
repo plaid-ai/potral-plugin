@@ -4,7 +4,7 @@
   "icon": "./assets/portal.png",
   "homepage": "https://portal.plaidlabs.ai",
   "repository": "https://github.com/plaid-ai/potral-plugin",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "플래드랩스 포털의 업무 티켓, 데일리 로그, 재직증명서를 사용합니다.",
   "author": { "name": "Plaid Labs" }
 }

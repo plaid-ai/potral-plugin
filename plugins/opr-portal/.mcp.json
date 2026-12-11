@@ -3,6 +3,7 @@
     "opr-portal": {
       "type": "http",
       "url": "https://portal.plaidlabs.ai/mcp",
+      "scopes": ["opr.portal", "offline_access"],
       "oauth": {
         "clientId": "opr-portal-plugin",
         "callbackPort": 38577,
