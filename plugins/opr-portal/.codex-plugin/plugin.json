@@ -1,14 +1,15 @@
 {
   "name": "opr-portal",
-  "version": "0.1.3",
-  "description": "플래드랩스 포털의 업무 티켓, 데일리 로그, 재직증명서를 사용합니다.",
+  "version": "0.2.0",
+  "description": "플래디의 아침 브리핑과 출퇴근, 업무 티켓, 데일리 로그, 주간 리포트, 재직증명서를 사용합니다.",
   "author": { "name": "Plaid Labs" },
   "homepage": "https://portal.plaidlabs.ai",
   "repository": "https://github.com/plaid-ai/potral-plugin",
+  "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "플래드랩스 포털",
-    "shortDescription": "내 업무, 데일리 로그, 재직증명서",
+    "shortDescription": "플래디 브리핑, 출퇴근과 업무 리포트",
     "developerName": "Plaid Labs",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],

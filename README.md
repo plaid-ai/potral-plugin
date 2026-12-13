@@ -23,6 +23,13 @@ codex plugin add opr-portal@plaid-portal
 
 `/mcp`에서 포털 서버를 선택하고 **Authenticate**를 누르세요.
 
+## 플래디와 일하기
+
+- **출근**을 입력하면 사무실 근무를 시작하고 오늘 팀 부재자, 일정, 우선 업무를 확인합니다. 재택·외근·지정 현장은 포털에서 기기를 확인합니다.
+- **오늘 브리핑**은 출퇴근 상태를 바꾸지 않습니다. 포털에서 업무 알림을 허용하면 평일 08:50에 안내할 내용이 있을 때 기기로 알림을 받습니다.
+- **퇴근**은 오늘 열린 근무만 종료합니다. **퇴근 리포트 작성**은 승인한 EOD를 저장할 때 자동으로 퇴근한 뒤 기존 Slack 절차를 따릅니다.
+- **이번 주 리포트**, **오늘 업무 분석**, **OPR 프로젝트 지연 확인**으로 확인할 기록과 제안을 조회합니다. [오늘 브리핑](https://portal.plaidlabs.ai/briefing)과 [주간 리포트](https://portal.plaidlabs.ai/journal?view=weekly)에서도 확인할 수 있습니다.
+
 ## 회사 계정으로 연결하기
 
 처음 사용하는 직원은 웹 포털에서 먼저 회사 계정으로 로그인해 직원 연결을 마칩니다. 플러그인에서도 같은 계정을 선택한 뒤 “내가 맡은 업무 티켓을 보여줘”로 연결을 확인할 수 있습니다. 브라우저 인증 후 결과는 해당 클라이언트로 돌아옵니다. [포털 로그인](https://portal.plaidlabs.ai/login)
@@ -31,6 +38,9 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 
 | 기능 | MCP 도구 |
 | --- | --- |
+| 오늘 일정·부재자·업무와 계획 | `daily_brief`, `daily_plan` |
+| 본인 출근·퇴근 | `daily_check_in`, `daily_check_out` |
+| 프로젝트 병목과 팀 리포트 | `project_alerts`, `insights_read` |
 | 티켓 목록과 상세 조회 | `work_list`, `work_get` |
 | 티켓 생성·수정·상태 변경 | `work_create`, `work_update`, `work_act` |
 | 데일리 로그 조회·작성·수정 | `daily_list`, `daily_publish` |
