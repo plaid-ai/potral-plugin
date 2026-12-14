@@ -1,7 +1,7 @@
 {
   "name": "opr-portal",
-  "version": "0.4.0",
-  "description": "플래디의 출퇴근과 휴가, 승인함, 티켓과 GitHub 연결, EOD 초안, 프로젝트 현황과 주간 브리핑을 사용합니다.",
+  "version": "0.5.0",
+  "description": "플래디 브리핑, 업무 정리와 승인, 알림함, GitHub 업무 기록, EOD 초안, 근태와 휴가를 회사 계정으로 관리합니다.",
   "author": { "name": "Plaid Labs" },
   "homepage": "https://portal.plaidlabs.ai",
   "repository": "https://github.com/plaid-ai/potral-plugin",
