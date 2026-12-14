@@ -55,7 +55,7 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 | 휴가 신청·취소·승인 | `leave_request`, `leave_cancel`, `leave_approval_list`, `leave_decide` |
 | 근무 시각 수정 요청·점심 설정 | `correction_targets`, `correction_request`, `correction_decide`, `lunch_setting_get`, `lunch_setting_save` |
 | 프로젝트 현황·관리자 주간 브리핑 | `project_health`, `weekly_brief` |
-| 장기 업무 정리와 취소 결정 | `work_cleanup`, `work_get`, `work_act` |
+| GitHub 병합 후 완료 제안, 장기 업무 정리와 취소 결정 | `work_cleanup`, `work_get`, `work_act` |
 | 개인 알림함 조회와 읽음 | `notification_list`, `notification_read` |
 | GitHub 본인 확인·활동·병합 처리 결과 | `github_status`, `project_github`, `github_transition`, `work_log_github` |
 | 개인 업무 기록·티켓 연결·EOD 초안 | `work_log_list`, `work_log_add`, `work_log_review`, `work_log_link`, `work_digest`, `daily_slack_confirm` |
@@ -64,6 +64,7 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 ## 자주 쓰는 요청
 
 - “OPR-123 완료 승인을 매니저에게 요청해 줘”
+- “플래디, 병합하고 CI까지 통과한 내 업무 중 완료 요청할 만한 게 있어?”
 - “플래디, 오래된 업무 중 병합된 PR이 있는 것부터 보여줘”
 - “읽지 않은 알림이랑 오늘 퇴근 리포트 초안 보여줘”
 - “오늘 티켓과 PR을 묶어 EOD 초안 만들어 줘”

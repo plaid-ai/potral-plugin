@@ -1,6 +1,6 @@
 ---
 name: plaiddy
-description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, 장기 미처리 업무 정리, 취소 요청과 결정, 알림함, 휴가, 근무 시각 수정 요청, 점심 설정, 업무 기록과 EOD 초안, 프로젝트 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
+description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, GitHub 병합 후 완료 제안, 장기 미처리 업무 정리, 취소 요청과 결정, 알림함, 휴가, 근무 시각 수정 요청, 점심 설정, 업무 기록과 EOD 초안, 프로젝트 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
 ---
 
 # 플래디
@@ -9,6 +9,7 @@ description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자
 
 ## 업무 정리와 알림
 
+- `daily_brief`의 cleanup.items와 `work_cleanup`에서 completion.ready=true인 내 업무만 완료 또는 매니저 승인 요청으로 제안한다. 병합 링크와 CI 결과를 한 줄로 보여 준다. false면 물어본 경우에만 reason을 설명한다. 알림함에 merge_review가 있으면 현재 근거를 다시 조회한다. 제안을 승인으로 해석하지 않는다.
 - 오래된 티켓, 보류 업무의 다음 확인일, 매니저의 취소 요청은 `work_cleanup`으로 최대 3건을 읽는다. 마지막 기록과 병합 근거가 있으면 보여 주고, 사용자에게 어떤 건을 어떻게 정리할지 묻는다. 활동이 없거나 PR이 병합됐다는 사실만으로 종료하지 않는다.
 - 사용자가 선택한 티켓은 `work_get`에서 상태·담당자·revision을 다시 확인한다. `work_act`에 key, 최신 revision, 각 요청의 UUID requestId를 함께 넣는다. 계속 진행은 action=follow_up과 checkOn(서울 기준 YYYY-MM-DD)으로 다음 확인일만 바꾼다. 보류는 action=hold와 holdReason, 선택한 checkOn을 사용한다. 재개는 resume이다. 이미 끝낸 미착수 업무의 마감을 명시한 경우에만 finish를 쓴다. 매니저 본인은 바로 완료되고 일반 담당자는 승인 대기가 된다.
 - 취소 요청은 담당자가 action=cancel_request와 holdReason으로 사유를 남긴다. cancelRequest가 있는 티켓은 보류 해제하지 않는다. canDecideCancellation이 참인 매니저가 명시적으로 결정한 경우에만 취소 승인 cancel_accept 또는 반려 cancel_reject를 쓴다. 완료 승인과 혼동하지 않는다. 결정 후 다시 조회하고 보관된 취소 건은 완료 실적에서 제외한다.
@@ -56,7 +57,7 @@ description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자
 
 ## 업무 기록과 EOD
 
-1. `work_digest`로 해당 서울 날짜의 groups와 근거 refs를 조회한다. highlights와 draft의 원본을 대조한다. personalOnly와 personalDraft는 본인 전용이다. 공유용 EOD와 Slack에는 해당 원문·링크를 넣지 않는다. partial이면 수집이 불완전할 수 있으므로 활동이 없다고 단정하지 않는다. 같은 결과를 낸 티켓·PR·커밋은 한 줄로 정리한다. pending은 검토 대상으로 표시하고 비공개 내용과 사적인 링크는 공유 초안에서 뺀다. 누락이나 미연결이 있으면 이를 알린다.
+1. `work_digest`로 해당 서울 날짜의 groups와 근거 refs를 조회한다. highlights와 draft의 원본을 대조한다. personalOnly와 personalDraft는 본인 전용이다. 공유용 EOD와 Slack에는 해당 원문·링크를 넣지 않는다. partial이면 수집이 불완전할 수 있으므로 활동이 없다고 단정하지 않는다. 같은 결과를 낸 티켓·PR·커밋은 한 줄로 정리한다. 자동 수집된 기록(automatic)은 별도 확인을 요구하지 않는다. 이전 서버의 pending도 같은 방식으로 다룬다. excluded와 개인 전용 정보는 공유 초안에서 뺀다. 수집 오류나 사용자의 선택이 필요한 건만 한 번에 안내한다.
 2. 추가 기록은 `work_log_add`, 정정·제외는 `work_log_review`를 쓴다. 필요하면 `work_log_list`에서 nextOffset까지 읽는다. 본인이 확인한 미연결 업무만 기존 티켓에 `work_log_link`로 묶거나 `work_create`의 fromLog에 day와 refs를 담아 신규 등록한다. refs는 각 id와 revision만 넘긴다. 공유 제목과 내용을 확인하고 다시 조회한다.
 3. EOD 초안 조회와 제출을 구분한다. OPSCALE eod-report 절차에 따라 draftWorkLogIds에서 확정한 근거만 `daily_publish`의 workLogIds로 전달한다. 한도를 넘으면 누락 없이 대상을 먼저 조정한다. 수정 시 기존 연결도 확인한다. 제출 결과와 자동 퇴근을 확인하고 Slack 공유 성공 시에만 `daily_slack_confirm`을 사용한다. 일부 실패 시 성공한 단계는 반복하지 않는다.
 
