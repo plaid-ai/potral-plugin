@@ -32,6 +32,9 @@ codex plugin add opr-portal@plaid-portal
 - **퇴근**은 오늘 열린 근무만 종료합니다. **퇴근 리포트 작성**은 승인한 EOD를 저장할 때 오늘 열린 근무를 자동 종료합니다. [내 기록](https://portal.plaidlabs.ai/journal?view=work)에서도 초안을 편집하고 제출할 수 있습니다. 리포트는 포털에만 게시됩니다.
 - **이번 주 리포트**, **오늘 업무 분석**, **OPR 프로젝트 지연 확인**으로 확인할 기록과 제안을 조회합니다. [오늘 브리핑](https://portal.plaidlabs.ai/briefing)과 [주간 리포트](https://portal.plaidlabs.ai/journal?view=weekly)에서도 확인할 수 있습니다.
 
+- **OPR 프로젝트 목표와 지금 집중하는 일 알려 줘**라고 하면 매니저가 작성한 개요를 확인합니다.
+- **다음 업무를 추천해 줘**라고 하면 프로젝트별로 최대 5개의 제안과 근거를 확인합니다. 추천 담당자가 있어도 직접 지정할 때만 적용합니다.
+
 ## 티켓 완료와 승인
 
 - **이 티켓 완료해 줘**라고 하면 본인이 담당한 티켓을 확인합니다. 프로젝트 매니저의 업무는 바로 완료되고, 일반 구성원의 업무는 승인 대기로 바뀝니다.
@@ -48,6 +51,8 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 | --- | --- |
 | 오늘 일정·부재자·업무와 계획 | `daily_brief`, `daily_plan` |
 | 본인 출근·퇴근 | `daily_check_in`, `daily_check_out` |
+| 프로젝트 개요 조회·편집 | `project_overview_get`, `project_overview_save` |
+| 후속 업무 제안과 추천 담당자, 개인별 숨김 | `project_suggestions`, `project_suggestion_skip`, `work_create` |
 | 프로젝트 병목과 팀 리포트 | `project_alerts`, `insights_read` |
 | 티켓 목록과 상세 조회 | `work_list`, `work_get` |
 | 티켓 생성·수정·상태 변경 | `work_create`, `work_update`, `work_act` |
