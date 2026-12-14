@@ -27,7 +27,7 @@ codex plugin add opr-portal@plaid-portal
 
 - **출근**을 입력하면 사무실 근무를 시작하고 오늘 팀 부재자, 일정, 우선 업무를 확인합니다. 재택·외근·지정 현장은 포털에서 기기를 확인합니다.
 - **오늘 브리핑**은 출퇴근 상태를 바꾸지 않습니다. 포털에서 업무 알림을 허용하면 평일 08:50에 안내할 내용이 있을 때 기기로 알림을 받습니다.
-- **퇴근**은 오늘 열린 근무만 종료합니다. **퇴근 리포트 작성**은 승인한 EOD를 저장할 때 자동으로 퇴근한 뒤 기존 Slack 절차를 따릅니다.
+- **퇴근**은 오늘 열린 근무만 종료합니다. **퇴근 리포트 작성**은 승인한 EOD를 저장할 때 오늘 열린 근무를 자동 종료합니다. [내 기록](https://portal.plaidlabs.ai/journal?view=work)에서도 초안을 편집하고 제출할 수 있습니다. 리포트는 포털에만 게시됩니다.
 - **이번 주 리포트**, **오늘 업무 분석**, **OPR 프로젝트 지연 확인**으로 확인할 기록과 제안을 조회합니다. [오늘 브리핑](https://portal.plaidlabs.ai/briefing)과 [주간 리포트](https://portal.plaidlabs.ai/journal?view=weekly)에서도 확인할 수 있습니다.
 
 ## 티켓 완료와 승인
@@ -58,7 +58,7 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 | GitHub 병합 후 완료 제안, 장기 업무 정리와 취소 결정 | `work_cleanup`, `work_get`, `work_act` |
 | 개인 알림함 조회와 읽음 | `notification_list`, `notification_read` |
 | GitHub 본인 확인·활동·병합 처리 결과 | `github_status`, `project_github`, `github_transition`, `work_log_github` |
-| 개인 업무 기록·티켓 연결·EOD 초안 | `work_log_list`, `work_log_add`, `work_log_review`, `work_log_link`, `work_digest`, `daily_slack_confirm` |
+| 개인 업무 기록·티켓 연결·EOD 초안 | `work_log_list`, `work_log_add`, `work_log_review`, `work_log_link`, `work_digest`, `daily_publish` |
 | 댓글·공지사항 | `work_comment`, `notice_list`, `notice_get`, `notice_comment` |
 
 ## 자주 쓰는 요청
