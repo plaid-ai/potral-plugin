@@ -51,3 +51,19 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 | 티켓 생성·수정·상태 변경 | `work_create`, `work_update`, `work_act` |
 | 데일리 로그 조회·작성·수정 | `daily_list`, `daily_publish` |
 | 본인 재직증명서 발급 | `certificate_issue` |
+| 완료 승인 요청·매니저 승인 | `work_request_approval`, `work_approve`, `approvals_list` |
+| 휴가 신청·취소·승인 | `leave_request`, `leave_cancel`, `leave_approval_list`, `leave_decide` |
+| 근무 시각 수정 요청·점심 설정 | `correction_targets`, `correction_request`, `correction_decide`, `lunch_setting_get`, `lunch_setting_save` |
+| 프로젝트 현황·관리자 주간 브리핑 | `project_health`, `weekly_brief` |
+| GitHub 본인 확인·활동·병합 처리 결과 | `github_status`, `project_github`, `github_transition`, `work_log_github` |
+| 개인 업무 기록·티켓 연결·EOD 초안 | `work_log_list`, `work_log_add`, `work_log_review`, `work_log_link`, `work_digest`, `daily_slack_confirm` |
+| 댓글·공지사항 | `work_comment`, `notice_list`, `notice_get`, `notice_comment` |
+
+## 자주 쓰는 요청
+
+- “OPR-123 완료 승인을 매니저에게 요청해 줘”
+- “내 승인함에서 처리할 요청만 보여 줘”
+- “오늘 티켓과 PR을 묶어 EOD 초안 만들어 줘”
+- “프로젝트별 지연 업무와 이번 주 마감 보여 줘”
+
+[GitHub 연결](https://portal.plaidlabs.ai/settings/github)에서 한 번 본인 계정을 확인하세요. 기존 사용자명 필터만으로는 병합 자동 처리가 실행되지 않습니다. 업무 승인과 관리자용 브리핑은 포털의 현재 권한을 따릅니다.

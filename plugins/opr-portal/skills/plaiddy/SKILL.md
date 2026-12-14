@@ -1,6 +1,6 @@
 ---
 name: plaiddy
-description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, 내 승인 대기 목록, 프로젝트 병목, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
+description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, 통합 승인함, 휴가, 근무 시각 수정 요청, 점심 설정, 업무 기록과 EOD 초안, 프로젝트 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
 ---
 
 # 플래디
@@ -26,15 +26,32 @@ description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자
 
 ## 티켓 완료와 매니저 승인
 
-포털 회사 계정의 `work_list`, `work_get`, `work_act`를 사용한다. 도구가 없으면 새 세션에서 플러그인과 회사 계정 연결을 확인하도록 안내한다. OPSCALE을 함께 쓰면 `plaidlabs-PLD-collaboration`의 협업 절차를 따른다.
+포털 회사 계정의 `work_get`과 요청 의도에 맞는 전용 도구를 사용한다. 도구가 없으면 새 세션에서 플러그인과 회사 계정 연결을 확인하도록 안내한다. OPSCALE을 함께 쓰면 `plaidlabs-PLD-collaboration`의 협업 절차를 따른다.
 
 - “내가 승인할 업무 보여줘”는 `work_list(mine=true, status="승인 대기")`로 조회만 한다. 이전 클라이언트에서 상태 필터를 지원하지 않으면 `mine=true` 결과에서 승인 대기만 추린다. 프로젝트가 지정되면 `project`를 더하고 티켓 키, 제목, 담당자와 링크를 제시한다.
 - “이 티켓 끝내줘”, “완료 요청해줘”, “승인해줘”, “수정 요청해줘”처럼 특정 업무의 변경을 부탁한 경우 먼저 `work_get`으로 키와 현재 상태, `completionAction`, `completionManagers`, `revision`을 확인한다. 대상이 모호하면 먼저 구분한다. 현황 조회나 코드 검토, 리포트 작성만으로 상태를 바꾸지 않는다.
-- 담당자가 끝낸 업무에서 `completionAction=request`면 매니저 승인 요청, `complete`면 매니저 본인 업무의 직접 완료다. 두 경우 모두 `work_act(action="complete")`를 쓴다. 매니저가 지정되지 않았으면 프로젝트 설정이 필요하다고 알린다. 검토자를 직접 지정하지 않는다.
-- 승인 대기에서 `completionAction=approve`인 매니저가 명시적으로 승인할 때만 `action="complete"`로 마감한다. 수정 요청은 `action="return"`으로 진행 중으로 돌려보낸다. 이미 요청 중인 업무를 다시 요청하거나 승인 요청을 최종 승인으로 해석하지 않는다.
+- 담당자가 끝낸 업무에서 `completionAction=request`면 매니저 승인 요청, `complete`면 매니저 본인 업무의 직접 완료다. 승인 요청에는 `work_request_approval`, 직접 완료에는 `work_act(action="complete")`를 쓴다. 승인 요청만 지시한 경우 직접 완료로 대체하지 않는다. `completionTool`과 `completionBlocker`를 확인한다. 매니저가 지정되지 않았으면 프로젝트 설정이 필요하다고 알린다. 검토자를 직접 지정하지 않는다.
+- 승인 대기에서 `completionAction=approve`인 매니저가 명시적으로 승인할 때만 `work_approve`로 마감한다. 수정 요청은 `work_act(action="return")`으로 진행 중으로 돌려보낸다. 이미 요청 중인 업무를 다시 요청하거나 승인 요청을 최종 승인으로 해석하지 않는다.
 - 각 변경에 `key`, 최신 `revision`, 새 UUID `requestId`를 전달한다. 응답 유실 시 같은 요청만 같은 ID로 재시도한다. 충돌하거나 권한이 없으면 다시 읽고 실제 상태를 알린다. 요청이 이미 처리됐다면 중복 반영하지 않는다.
 - 응답의 `status`로 결과를 구분한다. 승인 대기라면 요청을 보낸 매니저를, 완료라면 최종 완료를, 진행 중이면 원 담당자의 수정 차례를 티켓 링크와 함께 알린다. 알림함과 구독 기기 알림은 서버가 처리한다. Slack은 별도 요청이 있을 때만 보낸다.
 
+전용 도구가 보이지 않으면 `work_get`을 다시 읽고 현재 버전의 `work_act`가 제공하는 `request` 또는 `approve`를 사용한다. 구버전에서 `complete`만 지원하면 요청 직전의 `completionAction`이 사용자 의도와 일치할 때에만 최신 revision으로 `complete`를 호출한다.
+
+## 승인함과 근태
+
+- “처리할 요청”은 `approvals_list`로 조회한다. 승인 대기, 기한 경과, 개인 미연결 업무를 구분해 요약한다. 확인한 대상과 사용자가 명시한 결정만 처리한다. 변경 요청에는 각각 UUID requestId를 사용한다.
+- 휴가는 `leave_request`, 본인 취소는 `leave_cancel`, 승인 대상은 `leave_approval_list`, 해당 건의 승인은 `leave_decide`로 처리한다. 날짜, 반차 구분과 시간 범위를 추측하지 않는다.
+- 근무 시각은 `correction_targets`에서 해당 날짜의 sessionStart, expectedEnd, revision을 확인한다. `correction_request`에 변경 시각과 사유를 전달하고 퇴근일이 바뀌면 endDay를 명시한다. 승인 전에는 원본이 유지된다. `correction_decide`에서 관리자는 approve 또는 reject, 요청자는 cancel을 사용한다.
+- 점심은 `lunch_setting_get` 조회 후 본인의 요청에 따라 `lunch_setting_save`에 서울 시각 time과 revision을 전달한다.
+
+## 업무 기록과 EOD
+
+1. `work_digest`로 해당 서울 날짜의 groups와 근거 refs를 조회한다. 같은 결과를 낸 티켓·PR·커밋은 한 줄로 정리한다. pending은 검토 대상으로 표시하고 비공개 내용과 사적인 링크는 공유 초안에서 뺀다. 누락이나 미연결이 있으면 이를 알린다.
+2. 추가 기록은 `work_log_add`, 정정·제외는 `work_log_review`를 쓴다. 필요하면 `work_log_list`에서 nextOffset까지 읽는다. 본인이 확인한 미연결 업무만 기존 티켓에 `work_log_link`로 묶거나 `work_create`의 fromLog에 day와 refs를 담아 신규 등록한다. refs는 각 id와 revision만 넘긴다. 공유 제목과 내용을 확인하고 다시 조회한다.
+3. EOD 초안 조회와 제출을 구분한다. OPSCALE eod-report 절차에 따라 확정한 근거만 `daily_publish`의 workLogIds로 전달한다. 한도를 넘으면 누락 없이 대상을 먼저 조정한다. 수정 시 기존 연결도 확인한다. 제출 결과와 자동 퇴근을 확인하고 Slack 공유 성공 시에만 `daily_slack_confirm`을 사용한다. 일부 실패 시 성공한 단계는 반복하지 않는다.
+
 ## 분석
+
+참여 프로젝트는 `project_health`, 관리자용 지난주 계획·완료와 이번 주 마감은 `weekly_brief`로 조회한다. 업무 분포는 현재 부담을 파악할 때만 사용한다. 개인별 성과 순위를 만들지 않는다.
 
 프로젝트 지연과 반복 병목에는 `project_alerts`에 project 코드를 준다. 하루의 성과와 후속 작업은 `insights_read`의 period에 day, 주간 성과와 다음 주 우선순위는 report를 사용한다. 기준일 day는 서울 날짜 YYYY-MM-DD이며 생략하면 오늘이다. 최근 7일은 week, 30일은 month, 전체는 all이다. 건수, 출처와 제안을 구분한다. 원문은 sources의 날짜로 `https://portal.plaidlabs.ai/journal?day={day}`에 연결한다. 분석 결과만으로 티켓 상태나 사람의 근태를 바꾸지 않는다.
