@@ -4,7 +4,7 @@
   "icon": "./assets/portal.png",
   "homepage": "https://portal.plaidlabs.ai",
   "repository": "https://github.com/plaid-ai/potral-plugin",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "플래디 브리핑, 프로젝트 관리, 업무 정리와 승인, 알림함, GitHub 업무 기록, EOD 초안, 근태와 휴가를 회사 계정으로 관리합니다.",
   "author": { "name": "Plaid Labs" }
 }
