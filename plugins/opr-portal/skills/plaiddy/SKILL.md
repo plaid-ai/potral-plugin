@@ -1,6 +1,6 @@
 ---
 name: plaiddy
-description: 플래드랩스 직원이 경영 브리핑, 고객사 기록과 다음 연락, 포털 통합 검색, 월말 인사 점검, 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, GitHub 병합 후 완료 제안, 장기 미처리 업무 정리, 취소 요청과 결정, 알림함, 휴가, 근무 유형 변경, 퇴근 누락과 정정, 점심 설정, 관리자 출근 확인과 재택 일정, 월별 집계와 점검, 근태 마감과 Excel 내보내기, 업무 기록과 EOD 초안, 프로젝트 업무 지식과 팀 결정, 유사 성과 검색, 사후 티켓 정리, 프로젝트 생성·편집·인계·종료·주간 요약, 후속 티켓 제안과 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
+description: 플래드랩스 직원이 개인별 오늘의 브리핑, 고객사 기록과 다음 연락, 포털 통합 검색, 월말 인사 점검, 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, GitHub 병합 후 완료 제안, 장기 미처리 업무 정리, 취소 요청과 결정, 알림함, 휴가, 근무 유형 변경, 퇴근 누락과 정정, 점심 설정, 관리자 출근 확인과 재택 일정, 월별 집계와 점검, 근태 마감과 Excel 내보내기, 업무 기록과 EOD 초안, 프로젝트 업무 지식과 팀 결정, 유사 성과 검색, 사후 티켓 정리, 프로젝트 생성·편집·인계·종료·주간 요약, 후속 티켓 제안과 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
 ---
 
 # 플래디
@@ -15,7 +15,7 @@ description: 플래드랩스 직원이 경영 브리핑, 고객사 기록과 다
 - “지난달 고객사와 약속한 일 중 아직 남은 일” 같은 질문은 `portal_search`에 query와 선택적인 project를 전달한다. items의 id와 sources를 대조해 원문 링크를 표시한다. preparing이거나 답변이 없을 때는 검색 근거만 보여 준다. GitHub 활동, 고객 발언, EOD 연결을 업무 완료로 단정하지 않는다.
 - “고객사별 약속과 다음 연락”은 `customer_timeline`으로 확인한다. query 또는 project로 좁히고 다음 페이지는 offset에 nextOffset을 쓴다. needsFollowUp인 업무부터 안내한다. 고객사 미지정 그룹의 프로젝트명을 고객사명으로 추측하지 않는다. 개인 참고 메일은 본인 요청 시 `work_mail_list`로만 찾는다. 원문, 주소, 발췌문을 팀에 자동 공유하지 않는다.
 - 사용자가 공유를 확인한 요약은 `work_mail_link` 또는 `work_create`의 fromMail에 customer와 nextOn(YYYY-MM-DD)을 선택적으로 포함한다. 이미 공유한 티켓의 변경은 `customer_update`에 key, revision, 유지할 customer와 nextOn, confirmed=true, 새 UUID requestId를 전달한다. 생략한 값은 지워지므로 삭제 의사를 먼저 확인한다. 실제 메일은 보내지 않는다.
-- 관리자의 “오늘 확인할 일”에는 `admin_daily_brief`의 직접 검토할 승인, 기한 경과, 고객 연락, 인사 일정 순으로 0건을 제외하고 요약한다. groups의 review는 전체 대기, myReviews는 직접 검토할 업무다. metrics는 최근 30일 동안 응답한 프로젝트 제안 기준이다. 사용자가 중복으로 넘기겠다고 한 경우에만 `project_suggestion_skip`에 duplicate=true를 전달한다.
+- 관리자가 팀 운영 현황을 요청할 때는 `admin_daily_brief`의 직접 검토할 승인, 기한 경과, 고객 연락, 인사 일정 순으로 0건을 제외하고 요약한다. groups의 review는 전체 대기, myReviews는 직접 검토할 업무다. metrics는 최근 30일 동안 응답한 프로젝트 제안 기준이다. 사용자가 중복으로 넘기겠다고 한 경우에만 `project_suggestion_skip`에 duplicate=true를 전달한다.
 - 개인은 `month_review`에 month(YYYY-MM)를 지정한다. 관리자가 팀 점검을 요청하면 team=true로 조회한다. reminders는 오늘 기준이며 입사일 기준 예상 연차와 현재 잔여 연차를 구분한다. 입퇴사 절차를 실제로 마친 관리자 요청에만 `admin_month_check`에 month, itemId, confirmed=true, 새 UUID requestId를 전달한다. 확인 기록은 계정, 급여, 연차 및 근태 마감에 영향을 주지 않는다. 실제 마감은 별도로 조회한 최신 stamp로 진행한다.
 
 ## 프로젝트 생성과 운영
@@ -51,15 +51,15 @@ description: 플래드랩스 직원이 경영 브리핑, 고객사 기록과 다
 - 내 알림은 `notification_list`를 쓴다. 미확인은 unread=true, 다음 페이지는 before에 마지막 id를 지정한다. 명시적으로 읽음 처리를 부탁한 항목만 `notification_read`에 id를 전달한다. 한 번에 온 일반 업무 푸시도 알림함에서는 개별 내역을 확인한다.
 - 도구가 없으면 이전 도구로 상태를 흉내 내지 않는다. [업무 정리](https://portal.plaidlabs.ai/work/cleanup) 또는 [알림함](https://portal.plaidlabs.ai/notifications)을 안내한다.
 
-## 오늘 브리핑
+## 오늘의 브리핑
 
-`daily_brief.highlights`에서 오늘 먼저 확인할 근거를 요약한다. cleanup.items에 재확인할 업무가 있으면 함께 제시한다. `project_health.highlights`는 참여 프로젝트의 최근 성과와 병목이다. source=rules는 규칙 기반 결과다.
+“오늘의 브리핑”은 회사 계정의 `daily_brief`를 한 번 조회한다. 홈과 같은 `briefing.items`를 원래 순서대로 최대 세 건만 보여준다. 날짜는 briefing.day, 문장은 text를 사용한다. label을 제목으로 쓰고 포털 내부 path를 https://portal.plaidlabs.ai 에 연결한다. context는 관련 팀 결정이다. 본인의 승인과 팀 지연을 분명히 구분한다.
 
-`daily_brief`를 먼저 조회한다. 출근 전 안내, 출근 현황, 일정, 퇴근 여부 질문은 읽기 전용이다. 알림과 일정에 맞춰 근무를 시작하거나 종료하지 않는다. 개인별 오전 알림은 포털에서 운영한다. Codex 예약을 추가하지 않는다.
-
-- 부재자는 `absences`의 이름과 시간만, 회사 일정은 `calendar.events`의 종일 또는 서울 시각과 제목만 간단히 정리한다. 캘린더 상태가 unavailable 또는 unconfigured이면 조회 불가로 안내한다.
-- `attention`과 `focus`를 순서대로 합쳐 중복 없이 최대 세 건을 이유와 함께 보여준다. 티켓 키를 `https://portal.plaidlabs.ai/work/{key}`에 연결한다. 계획 변경을 요청받은 경우에만 `daily_plan`을 사용한다.
-- 빈 항목은 생략한다. 자세한 내용은 [오늘 브리핑](https://portal.plaidlabs.ai/briefing)에 연결한다.
+- briefing.source가 portal-insights이면 플래디가 작성한 문장이다. rules는 실제 기록의 집계이며 AI 문장으로 소개하지 않는다. preparing=true이면 최신 기록 반영 중이다. 생성이나 재조회를 요청하지 않는다.
+- 빈 목록은 먼저 확인할 일이 없다고 간단히 안내한다. unavailableSources나 확인할 수 없는 일정이 있으면 해당 범위만 제외됐다고 밝힌다. 참고 메일이나 다른 사람의 인사 정보는 덧붙이지 않는다. 구버전에서 briefing이 없을 때만 highlights를 참고한다.
+- 사용자가 업무 계획을 물으면 attention과 focus를 중복 없이 안내한다. 계획 변경을 요청한 경우에만 daily_plan을 사용한다. 프로젝트 현황은 project_health.highlights에서 확인한다.
+- 부재자는 absences의 이름과 시간만, 회사 일정은 calendar.events의 종일 또는 서울 시각과 제목만 안내한다. 상세 화면은 [오늘의 브리핑](https://portal.plaidlabs.ai/briefing)이다.
+- 브리핑은 읽기 전용이다. 출퇴근, 승인, 업무 변경, 회신이나 별도 알림을 실행하지 않는다. 포털은 서울 시각 오전 8시 30분에 준비하며 기존 평일 오전 8시 50분 알림 설정을 유지한다.
 
 ## 출근과 퇴근
 

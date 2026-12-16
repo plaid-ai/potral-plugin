@@ -1,7 +1,7 @@
 {
   "name": "opr-portal",
-  "version": "0.17.0",
-  "description": "경영 브리핑, 고객사 기록, 통합 검색, 월말 인사 점검, 플래디 업무 정리, 프로젝트 관리와 결정 기록, 유사 성과 검색, 사후 업무 정리와 승인, 알림함, GitHub 업무 기록, EOD 초안, 근태 정정, 월 마감과 휴가를 회사 계정으로 관리합니다.",
+  "version": "0.18.0",
+  "description": "개인별 오늘의 브리핑, 고객사 기록, 통합 검색, 월말 인사 점검, 플래디 업무 정리, 프로젝트 관리와 결정 기록, 유사 성과 검색, 사후 업무 정리와 승인, 알림함, GitHub 업무 기록, EOD 초안, 근태 정정, 월 마감과 휴가를 회사 계정으로 관리합니다.",
   "author": { "name": "Plaid Labs" },
   "homepage": "https://portal.plaidlabs.ai",
   "repository": "https://github.com/plaid-ai/potral-plugin",
@@ -9,13 +9,13 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "플래드랩스 포털",
-    "shortDescription": "플래디 브리핑, 출퇴근과 업무 리포트",
+    "shortDescription": "오늘의 브리핑, 출퇴근과 업무 리포트",
     "developerName": "Plaid Labs",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
     "brandColor": "#4286FF",
     "composerIcon": "./assets/portal.png",
     "logo": "./assets/portal.png",
-    "defaultPrompt": ["내가 맡은 업무 티켓을 보여줘."]
+    "defaultPrompt": ["플래디, 오늘의 브리핑 보여 줘.", "내가 맡은 업무 티켓을 보여 줘."]
   }
 }
