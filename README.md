@@ -29,7 +29,7 @@ codex plugin add opr-portal@plaid-portal
 
 ## 플래디와 일하기
 
-- **출근**을 입력하면 사무실 근무를 시작하고 오늘 팀 부재자, 일정, 우선 업무를 확인합니다. 재택·외근·지정 현장은 포털에서 기기를 확인합니다.
+- **출근**을 입력하면 재택 일정과 선택한 근무 유형을 반영합니다. 전날 퇴근 누락은 오늘 출근과 따로 정정할 수 있습니다. 위치 확인은 포털에서만 선택할 수 있습니다.
 - **다음 주 월요일부터 수요일까지 연차 신청**은 주말, 한국 공휴일과 회사 휴무일을 제외한 차감 날짜를 확인하고 한 건으로 신청합니다.
 - **플래디 리뷰**는 완료 승인 요청과 매니저 본인 완료 후 티켓 댓글에 표시됩니다. 담당자를 태그하고 담당자와 매니저에게 알림을 보냅니다. 매니저의 승인 권한은 그대로 유지됩니다.
 - **오늘 브리핑**은 출퇴근 상태를 바꾸지 않습니다. 포털에서 업무 알림을 허용하면 평일 08:50에 안내할 내용이 있을 때 기기로 알림을 받습니다.
@@ -67,7 +67,11 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 | 기능 | MCP 도구 |
 | --- | --- |
 | 오늘 일정·부재자·업무와 계획 | `daily_brief`, `daily_plan` |
-| 본인 출근·퇴근 | `daily_check_in`, `daily_check_out` |
+| 본인 출퇴근 및 유형 | `daily_check_in`, `daily_check_out`, `attendance_get`, `attendance_mode_change`, `attendance_history_get` |
+| 점심 시작과 복귀 | `attendance_lunch_start`, `attendance_lunch_end` |
+| 관리자 출근 확인 및 근무지 설정 | `admin_workplace_get`, `admin_workplace_review`, `admin_workplace_save` |
+| 관리자 월별 집계와 점검, Excel | `admin_attendance_month`, `admin_attendance_resolve`, `admin_attendance_export` |
+| 메인 관리자 월 마감과 본인 정정 | `admin_attendance_close`, `admin_attendance_self_correct` |
 | 프로젝트 개요 조회·편집 | `project_overview_get`, `project_overview_save` |
 | 후속 업무 제안과 추천 담당자, 개인별 숨김 | `project_suggestions`, `project_suggestion_skip`, `work_create` |
 | 프로젝트 병목과 팀 리포트 | `project_alerts`, `insights_read` |

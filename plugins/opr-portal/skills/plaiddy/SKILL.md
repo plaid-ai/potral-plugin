@@ -1,6 +1,6 @@
 ---
 name: plaiddy
-description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, GitHub 병합 후 완료 제안, 장기 미처리 업무 정리, 취소 요청과 결정, 알림함, 휴가, 근무 시각 수정 요청, 점심 설정, 업무 기록과 EOD 초안, 프로젝트 업무 지식과 팀 결정, 유사 성과 검색, 사후 티켓 정리, 프로젝트 생성·편집·인계·종료·주간 요약, 후속 티켓 제안과 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
+description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자와 일정, 티켓 완료 요청과 승인·수정 요청, GitHub 병합 후 완료 제안, 장기 미처리 업무 정리, 취소 요청과 결정, 알림함, 휴가, 근무 유형 변경, 퇴근 누락과 정정, 점심 설정, 관리자 출근 확인과 재택 일정, 월별 집계와 점검, 근태 마감과 Excel 내보내기, 업무 기록과 EOD 초안, 프로젝트 업무 지식과 팀 결정, 유사 성과 검색, 사후 티켓 정리, 프로젝트 생성·편집·인계·종료·주간 요약, 후속 티켓 제안과 현황, 하루 분석 또는 주간 리포트를 요청할 때 사용합니다. 본인의 명시적인 현재 출퇴근 요청과 조회를 구분합니다.
 ---
 
 # 플래디
@@ -56,7 +56,8 @@ description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자
 
 사용자가 지금 본인의 근무를 기록하라고 직접 요청한 경우에만 실행한다. 단독으로 입력한 ‘출근’과 ‘퇴근’은 해당 의도로 해석한다. 질문, 예시, 예약, 과거 보정, 타인의 근태, 출퇴근 기능 개발에는 적용하지 않는다. 두 작업 모두 먼저 `daily_brief`로 오늘 날짜, 근무 상태와 직전 기록을 확인한다.
 
-1. 출근은 이미 열린 근무가 있으면 재시작하지 않는다. 오늘 이미 퇴근했으면 재출근 의사를 확인한다. 사무실 출근은 `daily_check_in`에 day와 previousEnd를 전달한다. previousEnd는 session.end를 사용하고 근무가 없으면 null이다. 기본 근무지는 사무실이다. 재택·외근·지정 현장은 [포털](https://portal.plaidlabs.ai/)에서 기기 확인을 마치도록 안내한다. 출근 성공 시 실제 시작 시각과 오늘의 브리핑을 함께 알려준다.
+1. 출근 전에 `attendance_get`으로 개인 근무와 회사 일정을 확인한다. 오늘 시작한 열린 근무가 있으면 재시작하지 않는다. 오늘 이미 퇴근했다면 재출근 의사를 확인한다. `daily_check_in`에 day와 previousEnd를 전달한다. previousEnd는 session.end를 사용하고 근무가 없으면 null이다. mode를 생략하면 재택 일정 또는 사무실 기본값을 적용한다. 사용자가 직접 선택한 근무 유형이 있으면 mode에 전달한다. policy가 없을 때 기기 확인이 필요한 유형은 [포털](https://portal.plaidlabs.ai/people)로 안내한다. 플러그인은 위치를 측정하거나 사무실 도착을 추정하지 않는다. 접수 시각과 실제 유형, pending이면 확인 대기임을 알려 준다.
+   - 전날 근무가 열려 있으면 밤샘 근무인지 퇴근 누락인지 구분한다. 지난 퇴근을 누락했고 오늘 출근을 원하는 경우에만 carryStart에 이전 session.start를 넣고 previousEnd는 null로 보낸다. 이전 퇴근은 비워 두고 실제 종료일과 시각을 받아 별도로 정정한다. 임의로 18시나 EOD 시각을 쓰지 않는다.
 2. 퇴근만 요청하면 오늘 시작한 열린 근무에 한해 `daily_check_out`에 sessionStart로 session.start, revision으로 session.revision을 전달한다. 날짜를 넘긴 근무는 포털에서 실제 종료 시각을 확인하도록 안내한다. 오늘 열린 근무가 없으면 종료하지 않는다. 저장된 종료 시각을 확인하고 EOD가 없으면 작성할 수 있음을 짧게 알린다. 보고나 Slack 게시를 자동으로 실행하지 않는다.
 3. ‘퇴근 리포트 작성’, ‘EOD 제출’, ‘오늘 마무리’ 또는 보고와 퇴근을 함께 요청하면 OPSCALE의 eod-report 절차를 따른다. 초안을 본인이 승인한 후 첫 게시의 자동 퇴근을 이용한다. `daily_check_out`을 먼저 호출하지 않는다. 포털 저장과 checkout만 확인한다. 퇴근 리포트는 포털 팀 로그에서만 공유한다. 외부 채널 전송은 실행하지 않는다.
 4. 각 변경마다 UUID requestId를 만들고 같은 요청의 재시도에만 재사용한다. 응답 유실 또는 충돌은 `daily_brief`로 먼저 확인한다. 근거 없는 성공을 보고하거나 임의 시각으로 다시 쓰지 않는다. 도구가 보이지 않으면 플러그인 새로고침과 포털 로그인을 안내한다.
@@ -81,6 +82,19 @@ description: 플래드랩스 직원이 출근, 퇴근, 오늘 할 일, 부재자
 - 휴가는 `leave_request`, 본인 취소는 `leave_cancel`, 승인 대상은 `leave_approval_list`, 해당 건의 승인은 `leave_decide`로 처리한다. 날짜, 반차 구분과 시간 범위를 추측하지 않는다.
 - 근무 시각은 `correction_targets`에서 해당 날짜의 sessionStart, expectedEnd, revision을 확인한다. `correction_request`에 변경 시각과 사유를 전달하고 퇴근일이 바뀌면 endDay를 명시한다. 승인 전에는 원본이 유지된다. `correction_decide`에서 관리자는 approve 또는 reject, 요청자는 cancel을 사용한다.
 - 점심은 `lunch_setting_get` 조회 후 본인의 요청에 따라 `lunch_setting_save`에 서울 시각 time과 revision을 전달한다.
+
+- 근무 중에는 `attendance_get`으로 최신 session을 읽는다. 명시적으로 점심을 시작하거나 복귀하면 sessionStart와 revision을 `attendance_lunch_start` 또는 `attendance_lunch_end`에 준다. 근무 유형을 바꾸려면 shiftId, revision, mode로 `attendance_mode_change`를 호출한다. 위치 판정이나 좌표를 보내지 않는다. 저장 후 `attendance_history_get`에서 shiftId로 본인 또는 허용된 이력을 확인한다.
+- `attendance_get.canCorrectSelf`가 참인 메인 관리자 본인만 직접 정정할 수 있다. 변경 전후 시각과 본인이 제공한 사유를 보여 주고 명시적으로 확인받은 뒤 `admin_attendance_self_correct`에 정정 대상 정보, 변경 시각, reason, confirmed=true를 전달한다. 기존 요청을 본인이 승인할 수는 없다.
+
+## 관리자 근태 점검
+
+회사 계정으로 로그인한 관리자만 사용할 수 있다. 요청한 범위로 결과를 제한한다. 직원별 내역이나 파일은 다른 사람에게 전송하지 않는다. 조회 요청에는 변경 도구를 사용하지 않는다. 변경할 때마다 새 UUID requestId를 발급하고 같은 요청의 재시도에만 재사용한다. 충돌하면 다시 조회한다.
+
+- 날짜별로 `admin_workplace_get`에 day를 전달한다. 최초 접수 시각, 반영 시각, 확인 대기 및 미퇴근을 구분한다. 선택한 기록만 targets의 shiftId와 revision, day, reason으로 `admin_workplace_review`에 전달한다. 유형을 바꾸려는 경우에만 mode를 지정한다. 메인 관리자만 자신의 유형을 확인할 수 있다.
+- 근무지나 재택 일정은 메인 관리자만 변경한다. 원래 office와 remote 전체를 읽고 기존 일정과 예외를 보존한 변경안을 확인받은 뒤 revision과 함께 `admin_workplace_save`에 보낸다.
+- `admin_attendance_month`에 서울 기준 month(YYYY-MM)를 넣는다. 종료한 근무와 승인된 휴가, 누락, 시각 정정, 중복과 반복 위치 오류를 구분한다. 위치 오류의 원인이나 근무 태도를 단정하지 않는다. 근거를 확인한 reviewable 항목만 명시적 요청에 따라 month, stamp, issueId, reason과 함께 `admin_attendance_resolve`로 확인 처리한다. 실제 시각이나 휴가를 변경하지 않는다.
+- `admin_attendance_export`는 우선 인증된 포털 링크를 제공한다. 사용자가 파일로 요청하고 안전한 로컬 저장이 가능할 때만 binary=true로 받아 filename으로 저장한다. base64를 대화에 출력하지 않는다.
+- 메인 관리자만 미결 건이 없는 지난달까지 마감할 수 있다. 대상 월, 작업과 사유, 수정 잠금 영향을 확인받은 후 `admin_attendance_close`에 최신 stamp, month, action(close 또는 reopen), reason, confirmed=true를 보낸다. 조회나 정정 요청만으로 잠금을 해제하지 않는다.
 
 ## GitHub 밖의 업무 결과
 
