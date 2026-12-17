@@ -53,9 +53,9 @@ description: 플래드랩스 직원이 개인별 오늘의 브리핑, 고객사 
 
 ## 오늘의 브리핑
 
-“오늘의 브리핑”은 회사 계정의 `daily_brief`를 한 번 조회한다. 홈과 같은 `briefing.items`를 원래 순서대로 최대 세 건만 보여준다. 날짜는 briefing.day, 문장은 text를 사용한다. label을 제목으로 쓰고 포털 내부 path를 https://portal.plaidlabs.ai 에 연결한다. context는 관련 팀 결정이다. 본인의 승인과 팀 지연을 분명히 구분한다.
+“오늘의 브리핑”은 회사 계정의 `daily_brief`를 한 번 조회한다. 홈과 같은 `briefing.items`를 원래 순서대로 최대 세 건만 보여준다. 날짜는 briefing.day를 사용한다. 각 항목의 problem과 detail은 확인된 사실로, decision은 내가 판단할 내용으로 구분한다. evidence가 있으면 티켓 제목과 내부 링크를 덧붙인다. 구버전에서는 text를 사용한다. label을 제목으로 쓰고 포털 내부 path를 https://portal.plaidlabs.ai 에 연결한다. context는 관련 팀 결정이다. 본인의 승인과 팀 지연을 분명히 구분한다.
 
-- briefing.source가 portal-insights이면 플래디가 작성한 문장이다. rules는 실제 기록의 집계이며 AI 문장으로 소개하지 않는다. preparing=true이면 최신 기록 반영 중이다. 생성이나 재조회를 요청하지 않는다.
+- 항목별 decisionSource가 portal-insights이면 플래디가 작성한 제안이고 rules면 포털 기준 안내다. briefing.source가 mixed이면 출처를 항목별로 구분한다. 위치 확인을 생략한 기록으로 근무지나 위반을 추정하지 않는다. preparing=true이면 최신 기록 반영 중이다. 생성이나 재조회를 요청하지 않는다.
 - 빈 목록은 먼저 확인할 일이 없다고 간단히 안내한다. unavailableSources나 확인할 수 없는 일정이 있으면 해당 범위만 제외됐다고 밝힌다. 참고 메일이나 다른 사람의 인사 정보는 덧붙이지 않는다. 구버전에서 briefing이 없을 때만 highlights를 참고한다.
 - 사용자가 업무 계획을 물으면 attention과 focus를 중복 없이 안내한다. 계획 변경을 요청한 경우에만 daily_plan을 사용한다. 프로젝트 현황은 project_health.highlights에서 확인한다.
 - 부재자는 absences의 이름과 시간만, 회사 일정은 calendar.events의 종일 또는 서울 시각과 제목만 안내한다. 상세 화면은 [오늘의 브리핑](https://portal.plaidlabs.ai/briefing)이다.
