@@ -8,6 +8,10 @@ Codex와 Claude Code에서 프로젝트를 관리하고 포털 티켓을 조회�
 
 플래디는 EOD 초안을 전체 검토해 중복된 성과를 묶습니다. 업무함에서 사후 티켓 후보를 확인하고 선택한 기록을 연결할 수 있습니다. 프로젝트 제안에는 목표와 최근 작업을 대조한 근거, 추천 담당자와 완료 기준이 포함됩니다.
 
+## 플래디 0.24.0
+
+[팀 인사이트](https://portal.plaidlabs.ai/journal?view=weekly)와 같은 권한으로 “이번 주 성과와 제가 먼저 검토할 일을 알려 줘”, “지난주 고객 약속 중 아직 남은 게 있어?”라고 물을 수 있습니다. 보고 기간의 결과와 현재 남은 업무를 구분하고 근거 티켓을 연결합니다. 매주 월요일 오전 8시 30분에 전 직원이 각자 담당 범위에 맞춘 리포트를 받습니다. “내 주간 메일 발송 상태 알려 줘”로 확인할 수 있습니다.
+
 ## 플래디 0.23.0
 
 “오늘 퇴근 리포트 초안 보여줘”라고 요청하면 [포털 내 기록](https://portal.plaidlabs.ai/journal?view=work)에서 임시 저장한 내용이 먼저 나옵니다. 저장한 내용이 없으면 플래디가 준비한 초안을 보여 줍니다. “내일 할 일에 고객 회의 준비도 넣어줘”처럼 보완할 수 있습니다. 미리보기 단계에서는 게시하거나 퇴근하지 않습니다. 확인한 뒤 제출하면 같은 제목과 본문, 업무 근거가 팀 로그에 반영됩니다.
@@ -96,7 +100,7 @@ Codex는 웹 로그아웃 후에도 인증을 갱신할 수 있습니다. 이 �
 | 메인 관리자 월 마감과 본인 정정 | `admin_attendance_close`, `admin_attendance_self_correct` |
 | 프로젝트 개요 조회·편집 | `project_overview_get`, `project_overview_save` |
 | 후속 업무 제안과 추천 담당자, 개인별 숨김 | `project_suggestions`, `project_suggestion_skip`, `work_create` |
-| 프로젝트 병목과 팀 리포트 | `project_alerts`, `insights_read` |
+| 프로젝트 병목과 팀 리포트 | `project_alerts`, `insights_read`, `weekly_mail_status` |
 | 티켓 목록과 상세 조회 | `work_list`, `work_get` |
 | 티켓 생성·수정·상태 변경 | `work_create`, `work_update`, `work_act` |
 | 데일리 로그 조회·작성·수정 | `daily_list`, `daily_publish` |
