@@ -145,11 +145,10 @@ report.edited가 true이면 플래디가 전체를 다시 읽고 중요도와 �
 
 포털 리포트는 첫 문장에 오늘의 핵심 성과를 쓴다. 다음 문단부터 프로젝트별로 짧은 제목과 존댓말 본문을 각각 한 줄에 쓴다. 확인된 키는 해당 문단 마지막 줄에 `관련 티켓 · OPR-12, OPR-15`처럼 모은다. 번호를 문장에 섞거나 별표, 글머리표, 오늘 한 일 표제를 붙이지 않는다. 업무 메모, 내일 할 일, 공유 사항은 본인이 전달한 내용이 있을 때만 별도 문단으로 넣는다.
 
-`work_digest.report.headline`은 첫 섹션의 첫 문장이다. 중복 출력하지 않는다. sections의 keys와 workLogIds로 각 문단의 근거를 확인한다. 작성자용 PR·커밋 주소와 원문, 근거 ID는 팀 본문에 쓰지 않는다. 실제 초안 요청이면 draft를 그대로 보여 주고, 출처와 누락 여부를 별도로 알린다. 승인, 상태 변경, 실제 실행을 구분한다. 사용자가 수정한 문단은 근거도 다시 대조한다.
-
-1. `work_digest`로 해당 서울 날짜의 groups와 근거 refs를 조회한다. 플래디가 작성한 존댓말 draft를 우선 보여 주고 highlights와 근거를 대조한다. generationFailed이면 직접 정리한 초안이라고 구분한다. 개인 휴대폰으로 마무리하려면 [내 기록](https://portal.plaidlabs.ai/journal?view=work)에서 바로 보이는 초안을 검토하고 ‘내용 추가’에서 업무 메모, 내일 할 일, 공유 사항을 선택해 작성한 뒤 제출할 수 있다. personalOnly와 personalDraft는 본인 전용이다. 팀 로그에는 해당 원문·링크를 넣지 않는다. partial이면 수집이 불완전할 수 있으므로 활동이 없다고 단정하지 않는다. 같은 결과를 낸 티켓·PR·커밋은 한 줄로 정리한다. 자동 수집된 기록(automatic)은 별도 확인을 요구하지 않는다. 이전 서버의 pending도 같은 방식으로 다룬다. excluded와 개인 전용 정보는 공유 초안에서 뺀다. 수집 오류나 사용자의 선택이 필요한 건만 한 번에 안내한다.
-2. 추가 기록은 `work_log_add`, 정정·제외는 `work_log_review`를 쓴다. 필요하면 `work_log_list`에서 nextOffset까지 읽는다. 본인이 확인한 미연결 업무만 기존 티켓에 `work_log_link`로 묶거나 `work_create`의 fromLog에 day와 refs를 담아 신규 등록한다. refs는 각 id와 revision만 넘긴다. 공유 제목과 내용을 확인하고 다시 조회한다.
-3. EOD 초안 조회와 제출을 구분한다. OPSCALE eod-report 절차에 따라 draftWorkLogIds에서 확정한 근거만 `daily_publish`의 workLogIds로 전달한다. 한도를 넘으면 누락 없이 대상을 먼저 조정한다. 수정 시 기존 연결도 확인한다. slackDelivery를 전달하지 않는다. 포털 제출 결과와 자동 퇴근을 확인하고 마친다. 일부 실패 시 성공한 단계는 반복하지 않는다.
+1. 서울 날짜의 `daily_list(day,mine=true)`로 제출 여부부터 확인한다. 신규 초안은 항상 `work_digest(day,purpose="report")`의 `publication`을 읽는다. source가 saved이면 포털에서 본인이 임시 저장한 내용이다. plaiddy이면 검증된 자동 초안이다. [내 기록](https://portal.plaidlabs.ai/journal?view=work)과 같은 title, work를 순서대로 그대로 보여 준다. 별도 표제, 번호, 요약문을 덧붙이지 않는다. 출처, 미연결 수(missing), 수집 누락 가능성(partial), 자동 퇴근 여부(willCheckout)는 보고서 밖에서 설명한다.
+2. groups와 report.sections에 있는 실제 근거를 대조한다. 개인 전용 정보, 원문 주소, 근거 ID와 제외 기록은 공개하지 않는다. 준비 중이면 기다렸다 다시 조회한다. ready가 false인 상태에서 원시 목록을 제출하지 않는다. companyLogin이면 회사 계정으로 다시 연결한다. stale이면 새 기록과 저장본을 보여 주고 본인이 정한 본문 유지(`edits.base="saved"`) 또는 교체(`edits.base="plaiddy"`)로 다시 미리보기한다.
+3. 본인이 보완을 원하는 경우에만 같은 조회에 `edits`로 변경할 필드(title, work, note, next, share, ids)만 보낸다. 본문과 선택 문단을 중복해서 넣지 않는다. 실제 반영한 공개 가능 근거만 ids에 추가한다. 이 변경은 미리보기용이다. 포털 임시 저장본을 덮어쓰지 않는다. 생성 실패 시 본인이 확인한 사실로 작성할 수 있고, 작성 주체를 밝힌다.
+4. ready=true인 최종본과 팀 공개, 퇴근 여부를 본인이 확인하고 제출을 승인한 경우에만 `daily_publish`에 day, revision=0, publication.previewId를 previewId로, confirmed=true, 새 requestId를 보낸다. 조회에서 edits를 썼다면 같은 값도 보낸다. 신규 제출 시 title, work, workLogIds를 직접 전송하지 않는다. 충돌하면 다시 조회해 본인 확인을 받는다. 응답 유실 시 저장 여부를 먼저 확인하고 동일한 요청 번호와 입력으로만 재시도한다. checkout 결과를 확인한다. 이미 게시한 글은 명시적인 수정 요청에만 최신 revision, title, work로 수정하고 기존 근거는 보존한다.
 
 ## 분석
 
