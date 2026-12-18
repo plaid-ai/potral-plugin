@@ -112,7 +112,13 @@ description: 여러 티켓의 상세 정보를 일괄 조회하거나 멘션과 
 
 ## 오늘의 브리핑
 
-오늘의 고객 요청, 약속한 일정, 검증 누락, 마감 확인도 이 절차를 따른다. “오늘의 브리핑”은 회사 계정의 `daily_brief`를 한 번 조회한다. 홈과 같은 `briefing.items`를 원래 순서대로 최대 세 건만 보여준다. 날짜는 briefing.day를 사용한다. 각 항목의 problem과 detail은 확인된 사실로, decision은 내가 판단할 내용으로 구분한다. evidence가 있으면 티켓 제목과 내부 링크를 덧붙인다. 구버전에서는 text를 사용한다. label을 제목으로 쓰고 포털 내부 path를 https://portal.plaidlabs.ai 에 연결한다. context는 관련 팀 결정이다. 본인의 승인과 팀 지연을 분명히 구분한다.
+- 홈 요약에는 `briefing.items[].preview`가 있으면 title과 body를 우선하고, 원래 problem, detail, decision과 같은 사실을 반복하지 않는다. 직접 받은 검토 요청과 당일 마감은 누락하지 않는다.
+- `continuity.role`이 owner면 날짜별 본인 로그의 후속, requester면 본인이 댓글로 요청하거나 등록한 일이다. date와 ownerLog 날짜를 구별한다. refs는 같은 담당자의 관련 티켓이고 선행 관계는 evidence의 precedes만 사용한다. focus는 프로젝트 방향이며 확정된 선행 조건이 아니다.
+- `continuity.criterion` 미체크는 실행 여부가 확인되지 않았다는 뜻이다. 담당자에게는 남은 검증과 기록 방법을, 요청자에게는 이미 나온 결과와 추가로 받을 근거를 구별해 안내한다. 담당자 변경이나 종료 후 과거 로그만으로 다시 업무를 제안하지 않는다.
+- `reviews[].assessment`의 examined, supported, remaining과 proof, reason을 보고 어떤 근거로 승인, 보완 요청 또는 판단 보류를 제안하는지 설명한다. 근거가 없는 판단을 만들거나 조회만으로 승인하지 않는다.
+- `evidence[].followUp`에 포함된 검증과 마감은 해당 티켓 아래에서 설명한다. `briefing.followUp`은 그 외의 목록이다. 고객 약속과 업무 확인이 겹치면 한 번만 묶어 설명한다. unavailableSources가 있으면 관련 자료가 불완전하다고 알린다.
+
+오늘의 고객 요청, 약속한 일정, 검증 누락, 마감 확인도 이 절차를 따른다. “오늘의 브리핑”은 회사 계정의 `daily_brief`를 한 번 조회한다. 홈과 같은 `briefing.items`를 원래 순서대로 최대 세 건만 보여준다. 날짜는 briefing.day를 사용한다. 각 항목의 problem과 detail은 확인된 사실로, decision은 내가 판단할 내용으로 구분한다. evidence가 있으면 티켓 제목과 내부 링크를 덧붙인다. 구버전에서는 text를 사용한다. label을 제목으로 쓰고 포털 내부 path를 https://portal.plaidlabs.ai 에 연결한다. context가 continuity.focus와 같으면 프로젝트 목표이며, 그 외에는 관련 결정이다. 본인의 승인과 팀 지연을 분명히 구분한다.
 
 - 항목별 decisionSource가 portal-insights이면 플래디가 작성한 제안이고 rules면 포털 기준 안내다. briefing.source가 mixed이면 출처를 항목별로 구분한다. 관리자용 항목에 people이 있으면 사유별 label과 names를 바로 함께 안내한다. 건수와 인원수를 구분하고 위치 확인 생략과 시간 초과를 합치지 않는다. 이 기록으로 근무지나 위반을 추정하지 않는다. 연차는 표시된 날짜와 유형에 해당하는 명단만 안내한다. 명단이 없으면 다른 기록에서 추측하지 않는다. preparing=true이면 최신 기록 반영 중이다. 생성이나 재조회를 요청하지 않는다.
 - 기본 세 건에 이어 `briefing.followUp.groups`에서 내용이 있는 그룹별로 total, 대표 한 건의 티켓 링크와 근거, 다음 행동을 간결하게 안내한다. 사용자가 특정 그룹만 물으면 해당 그룹을 우선한다. 그룹별 최대 20건이며 같은 티켓이 여러 근거에 나타나도 한 번만 설명한다. 상세는 https://portal.plaidlabs.ai/briefing#follow- 뒤에 그룹 id를 붙인다.

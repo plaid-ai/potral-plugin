@@ -1,7 +1,7 @@
 {
   "name": "opr-portal",
-  "version": "0.30.0",
-  "description": "내가 검토할 업무와 요청한 업무, 프로젝트별 지연 사유, 온톨로지의 선후 업무와 GitHub 검증 근거, 묶음 알림과 주간 리포트 집계를 확인합니다. 회사 계정으로 티켓 검색과 일괄 조회, 업무 착수와 마감, 고객 약속과 프로젝트 관리, 데일리 로그, 브리핑, 팀 인사이트, 근태와 휴가를 처리합니다.",
+  "version": "0.31.0",
+  "description": "데일리 로그 후속과 요청한 업무, 승인 판단 기준, 프로젝트별 지연 사유, 온톨로지의 선후 업무와 GitHub 검증 근거, 묶음 알림과 주간 리포트 집계를 확인합니다. 회사 계정으로 티켓 검색과 일괄 조회, 업무 착수와 마감, 고객 약속과 프로젝트 관리, 데일리 로그, 브리핑, 팀 인사이트, 근태와 휴가를 처리합니다.",
   "author": { "name": "Plaid Labs" },
   "homepage": "https://portal.plaidlabs.ai",
   "repository": "https://github.com/plaid-ai/potral-plugin",
@@ -9,7 +9,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "플래드랩스 포털",
-    "shortDescription": "승인과 지연 업무, 검증 근거, 팀 리포트와 근태",
+    "shortDescription": "개인 브리핑과 승인 근거, 업무와 팀 리포트, 근태",
     "developerName": "Plaid Labs",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
