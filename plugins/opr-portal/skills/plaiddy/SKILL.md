@@ -79,7 +79,15 @@ description: 구현·수정·제작을 맡았을 때 포털 업무를 찾아 착
 - 내 알림은 `notification_list`를 쓴다. 미확인은 unread=true, 다음 페이지는 before에 마지막 id를 지정한다. 명시적으로 읽음 처리를 부탁한 항목만 `notification_read`에 id를 전달한다. 한 번에 온 일반 업무 푸시도 알림함에서는 개별 내역을 확인한다.
 - 도구가 없으면 이전 도구로 상태를 흉내 내지 않는다. [업무 정리](https://portal.plaidlabs.ai/work/cleanup) 또는 [알림함](https://portal.plaidlabs.ai/notifications)을 안내한다.
 
+## 업무 질문과 진행 근거
+
+- “심케어에서 고객한테 약속했는데 아직 안 끝난 게 뭐야?”, “이번 배포에 빠진 기능 있어?”, “지호가 개발하는 모바일 앱은 지금 어디까지 된 거야?”, “OPR-123 같은 기능을 다른 프로젝트에서 구현했어?”는 `portal_search`의 query에 사용자의 질문을 넣는다. 다른 프로젝트와 비교할 때는 project 필터를 생략한다. directAnswer이면 answer와 items의 note, 상태, path를 함께 안내한다. 기준이 모호하면 업무 번호나 이름을 확인한다. 공유된 고객 기록과 접근할 수 있는 자료만 사용한다.
+- 진행 근거는 `work_get`의 context.stage, context.evidence, 선행 조건을 확인한다. `work_reconcile`의 tracking은 담당 업무의 연결 근거와 다음 단계다. 병합과 동일 SHA의 CI, QA, 운영 배포를 구분하고 미확인은 누락으로 단정하지 않는다. 승인이나 완료는 별도로 확인한다.
+- `work_cleanup`의 review는 관리 범위에서 담당 확인이 필요한 업무와 중복 추정 쌍이다. 원문을 대조하고 일괄 변경하지 않는다. 동기화가 불완전하면 `project_health`의 상태와 incompleteDays를 함께 알린다. 홈 공지는 `notice_list`에 home=true를 지정한다.
+
 ## 플래디가 발견한 변화
+
+- 사용자가 특정 변화를 확인하거나 제외 또는 복원해 달라고 명시한 경우에만 `discovery_feedback`을 호출한다. `work_discoveries`의 해당 items 또는 hidden에서 받은 memory, 조회 때 지정한 project, 새 UUID requestId와 action(확인 handled, 관심 없음 ignore, 다시 표시 restore)을 전달한다. 재시도는 같은 requestId를 사용한다. 근거가 바뀌었다면 다시 조회하고 이전 선택을 새 변화에 적용하지 않는다. 숨김은 본인에게만 적용되고 업무 상태는 유지된다.
 
 - “내 업무에서 달라진 점”, “회사 일정 밑에 있던 변화”는 회사 계정으로 `work_discoveries`를 인자 없이 한 번 조회한다. 오늘의 브리핑을 함께 요청하면 `daily_brief`의 최상위 `discoveries.items`를 이용한다. 홈과 같은 순서로 두 건까지 안내한다. 같은 티켓의 같은 내용은 한 번만 쓴다.
 - 특정 유형을 물으면 `kind`에 기준 변경은 `policy`, 중복 가능성은 `duplicate`, 협업 지연은 `dependency`, 고객 피드백은 `customer`, 다른 프로젝트의 재사용 후보는 `reuse`를 넣는다. 대상 프로젝트를 지정한 경우에만 `project`에 코드를 넣는다. 예를 들어 OPR의 중복은 `work_discoveries({"project":"OPR","kind":"duplicate"})`로 조회한다.
