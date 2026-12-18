@@ -131,7 +131,7 @@ description: 여러 티켓의 상세 정보를 일괄 조회하거나 멘션과 
 
 ## 하루 마무리와 미제출 기록
 
-- 팀 활동은 `daily_list(day)` 또는 `daily_list(fromDay,toDay)`로 확인한다. `automatic=true`는 플래디가 공유 가능한 근거를 모은 본인 확인 전 기록이다. 정식 제출 건수에서 제외하고 출근, 근무 시간, 완료나 배포로 추론하지 않는다. 직원이 제출하면 같은 날짜의 자동 정리가 대체된다. 자동 정리가 보이지 않아도 활동이 없다고 단정하지 않는다.
+- 팀 활동은 `daily_list(day)` 또는 `daily_list(fromDay,toDay)`로 확인한다. `automatic=true`는 플래디가 공유 가능한 근거를 모은 본인 확인 전 기록이다. 기존 글이 기호뿐이면 supplement는 원문을 유지한 보완 자료다. pulls의 PR 링크와 주제를 근거로 사용한다. 자동 정리는 정식 제출 건수에서 제외하고 출근, 근무 시간, 완료나 배포로 추론하지 않는다. 직원이 제출하면 같은 날짜의 자동 정리가 대체된다. 자동 정리가 보이지 않아도 활동이 없다고 단정하지 않는다.
 - 개인 누락은 `daily_brief.recovery`와 `missing`을 날짜별로 합친다. 출근 요청을 먼저 처리한다. 로그와 퇴근이 함께 빠졌을 때도 정정과 제출은 따로 확인한다. 퇴근만 요청하면 `daily_check_out`으로 오늘 근무만 종료한다. 본인의 실제 퇴근 시각과 사유를 받아 `correction_targets`를 다시 조회하고 명시적으로 요청한 날짜에만 `correction_request`를 사용한다. 예정 시각이나 커밋 시각을 대입하지 않는다.
 - 제출은 `daily_list(day,mine=true)`로 기존 글을 확인한 뒤 해당 날짜의 `work_digest(day,purpose="report").publication`을 보여 준다. ready인 최종 원문을 본인이 승인해야 `daily_publish`에 previewId, confirmed=true, revision=0, day, 새 requestId를 보낼 수 있다. 결과의 checkout과 clockedOutAt을 확인한다. 과거 로그 제출은 당시 근태와 오늘의 출근 시각을 바꾸지 않는다. 타인의 자동 정리를 대신 제출하지 않는다.
 - 대표 관리자는 `admin_daily_brief.closeReview`에서 다음 근무일 종료 후에도 남은 건과 4주 동안 두 날짜 이상 확인이 필요한 사람만 안내한다. `insights_read.automaticActivity`는 제출 통계와 구분하며 같은 날짜·작성자·티켓을 중복으로 세지 않는다.
