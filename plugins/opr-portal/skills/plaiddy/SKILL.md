@@ -9,6 +9,15 @@ description: 여러 티켓의 상세 정보를 일괄 조회하거나 멘션과 
 
 플래디는 개인별 초안, 브리핑, 프로젝트 현황과 제안, 팀 인사이트를 미리 준비한다. preparing=true이면 최신 기록 반영 중이다. 이때 규칙 기반 집계를 AI 초안으로 소개하지 않고 조회를 반복하지 않는다. 완료 시 검토가 필요한 경우에만 플래디 댓글이 남을 수 있다. 승인 의견은 댓글과 별개이며 등록이나 알림을 가정하지 않는다. 플러그인에서 댓글이나 알림을 중복 전송하지 않는다. `work_get`의 comments에서 kind가 ai_review인 댓글은 검토 참고용이며 승인이나 반려로 해석하지 않는다.
 
+## 내 요청과 처리할 일
+
+- 받은 업무 검토는 `work_list({reviewSide:"received"})`, 보낸 요청은 `work_list({reviewSide:"sent"})`로 구분한다. 완료 승인만 볼 때는 `work_list({mine:true,status:"승인 대기"})`를 쓴다. 종료 프로젝트에서도 본인에게 남은 승인 요청을 포함한다. 승인 직전에는 단건에서 권한과 revision을 다시 확인한다.
+- `notification_list({grouped:true})`의 unread는 조회 조건에 맞는 안 읽은 원본 알림 수다. pendingApprovals는 읽음과 무관한 내 미처리 업무 승인 수다. approvalPath에서 검토한다. 홈과 알림에 같은 요청이 있으면 티켓 키로 한 번만 설명한다.
+- `project_health`의 프로젝트별 overdue와 관리 범위의 `admin_daily_brief.overdue`에서 total을 확인한다. 기한이 지난 항목만 review(승인 대기), held(보류), recent(1~29일), long(30일 이상) 순으로 한 번씩 센다. 개인 마감, 팀 전체, 진행 프로젝트의 범위를 밝힌다. `work_cleanup`에서 근거와 중복 여부를 검토한다. 오래됐다는 이유만으로 취소하지 않는다.
+- 단건 `work_get.advice.adjacent`의 선후 관계와 댓글은 참고 자료다. 이후 해결된 지적은 반복하지 않는다. 다른 티켓의 댓글로 완료 조건을 충족시키지 않는다. `daily_brief`에서 검증과 마감 판단이 겹치면 검증을 먼저 안내하고 unavailableSources가 있으면 부분 조회라고 표시한다.
+- `work_digest({day,purpose:"retrospective"})`의 sharedEvidence와 `work_log_list`의 linkedKeys는 원본 한 건과 여러 관련 키다. 새 업무를 제안하지 않는다. `work_reconcile`의 unlinkedDays와 reportedCount를 확인한다. afterReport는 본인이 이력을 요청할 때만 분리해서 보여 준다. 기존 보고를 덮어쓰지 않는다.
+- `insights_read({period:"report"})`의 coverage.caption으로 게시 수와 분석 수의 차이를 설명한다. excluded는 업무 내용이 없는 게시물, combined는 같은 사람이 같은 업무일에 추가한 글이다. linked는 티켓이 연결된 보고 수이며 미연결 보고도 분석한다. coverage가 없을 때는 누락 수를 추정하지 않는다.
+
 ## 여러 업무를 함께 확인할 때
 
 - 목록 검색은 `work_list`를 사용한다. 키를 아는 여러 업무의 상세 조회나 비교에는 `work_get({"keys":["OPR-175","OPR-176"]})`를 한 번 호출한다. 20개를 넘으면 20개씩 나눈다. 키별로 반복 호출하지 않는다.
