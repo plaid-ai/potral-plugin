@@ -139,8 +139,13 @@ description: 업무 리뷰와 목표 합의, 기록 정정, 월간 면담과 분
 
 ## 하루 마무리와 미제출 기록
 
+- 당일 첫 제출은 publication.willCheckout이 true인 경우에만 자동 퇴근한다. 이미 퇴근했거나 정정 대기 중이거나 근무 기록이 없으면 로그만 게시한다. 기존 로그 수정으로 다시 퇴근하지 않는다.
+- 과거 로그에 publication.correctionTarget이 있으면 실제 퇴근 날짜·시각(서울 기준)과 사유를 묻는다. 팀에 공개할 글과 관리자에게 보낼 정정 내용을 구분해 보여 주고, 본인이 두 작업을 명시적으로 승인했을 때만 같은 `daily_publish` 호출에 `checkoutCorrection`을 추가한다. correctionTarget의 sessionStart와 revision을 복사하고 endDay(YYYY-MM-DD), endTime(HH:MM), reason을 채운다. 최상위 revision은 0이다. 정정 사유를 본문이나 edits에 넣지 않는다. 근무 예정 시각, 제출 시각, 커밋으로 실제 퇴근을 추정하지 않는다.
+- 본인이 로그만 원하면 checkoutCorrection을 생략한다. 함께 요청한 경우 correction.id와 checkout.pendingCorrection을 확인하고 승인 대기임을 알린다. 오늘 근무는 유지된다. 같은 건으로 별도 퇴근이나 정정을 호출하지 않는다. 실패하면 둘 다 반영되지 않으므로 최신 상태를 확인한다. 응답 유실 시 같은 입력과 requestId로만 재시도한다.
+- 정정 검토 시 `approvals_list`의 corrections[].eod에서 근무일, 최초 제출 시각(submittedAt), 경로(origin), 자동 퇴근 여부와 사유(reason)를 확인한다. 실제 퇴근 시각과 구분하고 승인·반려는 명시적 요청이 있을 때만 수행한다.
+
 - 팀 활동은 `daily_list(day)` 또는 `daily_list(fromDay,toDay)`로 확인한다. `automatic=true`는 플래디가 공유 가능한 근거를 모은 본인 확인 전 기록이다. 기존 글이 기호뿐이면 supplement는 원문을 유지한 보완 자료다. pulls의 PR 링크와 주제를 근거로 사용한다. 자동 정리는 정식 제출 건수에서 제외하고 출근, 근무 시간, 완료나 배포로 추론하지 않는다. 직원이 제출하면 같은 날짜의 자동 정리가 대체된다. 자동 정리가 보이지 않아도 활동이 없다고 단정하지 않는다.
-- 개인 누락은 `daily_brief.recovery`와 `missing`을 날짜별로 합친다. 출근 요청을 먼저 처리한다. 로그와 퇴근이 함께 빠졌을 때도 정정과 제출은 따로 확인한다. 퇴근만 요청하면 `daily_check_out`으로 오늘 근무만 종료한다. 본인의 실제 퇴근 시각과 사유를 받아 `correction_targets`를 다시 조회하고 명시적으로 요청한 날짜에만 `correction_request`를 사용한다. 예정 시각이나 커밋 시각을 대입하지 않는다.
+- 개인 누락은 `daily_brief.recovery`와 `missing`을 날짜별로 합친다. 출근 요청을 먼저 처리한다. 로그와 퇴근이 함께 빠졌다면 아래의 동시 제출 절차를 따른다. 퇴근만 요청하면 `daily_check_out`으로 오늘 근무만 종료한다. 이미 제출한 날짜 또는 시각만 정정할 때는 본인의 실제 퇴근 시각과 사유를 받아 `correction_targets`를 다시 조회하고 명시적으로 요청한 날짜에만 `correction_request`를 사용한다. 예정 시각이나 커밋 시각을 대입하지 않는다.
 - 제출은 `daily_list(day,mine=true)`로 기존 글을 확인한 뒤 해당 날짜의 `work_digest(day,purpose="report").publication`을 보여 준다. ready인 최종 원문을 본인이 승인해야 `daily_publish`에 previewId, confirmed=true, revision=0, day, 새 requestId를 보낼 수 있다. 결과의 checkout과 clockedOutAt을 확인한다. 과거 로그 제출은 당시 근태와 오늘의 출근 시각을 바꾸지 않는다. 타인의 자동 정리를 대신 제출하지 않는다.
 - 대표 관리자는 `admin_daily_brief.closeReview`에서 다음 근무일 종료 후에도 남은 건과 4주 동안 두 날짜 이상 확인이 필요한 사람만 안내한다. `insights_read.automaticActivity`는 제출 통계와 구분하며 같은 날짜·작성자·티켓을 중복으로 세지 않는다.
 
@@ -149,7 +154,7 @@ description: 업무 리뷰와 목표 합의, 기록 정정, 월간 면담과 분
 사용자가 지금 본인의 근무를 기록하라고 직접 요청한 경우에만 실행한다. 단독으로 입력한 ‘출근’과 ‘퇴근’은 해당 의도로 해석한다. 질문, 예시, 예약, 과거 보정, 타인의 근태, 출퇴근 기능 개발에는 적용하지 않는다. 두 작업 모두 먼저 `daily_brief`로 오늘 날짜, 근무 상태와 직전 기록을 확인한다.
 
 1. 출근 전에 `attendance_get`으로 개인 근무와 회사 일정을 확인한다. 오늘 시작한 열린 근무가 있으면 재시작하지 않는다. 오늘 이미 퇴근했다면 재출근 의사를 확인한다. `daily_check_in`에 day와 previousEnd를 전달한다. previousEnd는 session.end를 사용하고 근무가 없으면 null이다. mode를 생략하면 재택 일정 또는 사무실 기본값을 적용한다. 사용자가 직접 선택한 근무 유형이 있으면 mode에 전달한다. policy가 없을 때 기기 확인이 필요한 유형은 [포털](https://portal.plaidlabs.ai/people)로 안내한다. 플러그인은 위치를 측정하거나 사무실 도착을 추정하지 않는다. 접수 시각과 실제 유형, pending이면 확인 대기임을 알려 준다.
-   - 전날 근무가 열려 있으면 밤샘 근무인지 퇴근 누락인지 구분한다. 지난 퇴근을 누락했고 오늘 출근을 원하는 경우에만 carryStart에 이전 session.start를 넣고 previousEnd는 null로 보낸다. 이전 퇴근은 비워 두고 실제 종료일과 시각을 받아 별도로 정정한다. 임의로 18시나 EOD 시각을 쓰지 않는다.
+   - 전날 근무가 열려 있으면 밤샘 근무인지 퇴근 누락인지 구분한다. 지난 퇴근을 누락했고 오늘 출근을 원하는 경우에만 carryStart에 이전 session.start를 넣고 previousEnd는 null로 보낸다. 출근 시 이전 퇴근은 비워 둔다. 실제 종료일과 시각을 받아 미제출 EOD와 함께 또는 근태에서 별도로 정정 요청한다. 임의로 18시나 EOD 시각을 쓰지 않는다.
 2. 퇴근만 요청하면 오늘 시작한 열린 근무에 한해 `daily_check_out`에 sessionStart로 session.start, revision으로 session.revision을 전달한다. 날짜를 넘긴 근무는 포털에서 실제 종료 시각을 확인하도록 안내한다. 오늘 열린 근무가 없으면 종료하지 않는다. 저장된 종료 시각을 확인하고 EOD가 없으면 작성할 수 있음을 짧게 알린다. 보고나 Slack 게시를 자동으로 실행하지 않는다.
 3. ‘퇴근 리포트 작성’, ‘EOD 제출’, ‘오늘 마무리’ 또는 보고와 퇴근을 함께 요청하면 OPSCALE의 eod-report 절차를 따른다. 초안을 본인이 승인한 후 첫 게시의 자동 퇴근을 이용한다. `daily_check_out`을 먼저 호출하지 않는다. 포털 저장과 checkout만 확인한다. 퇴근 리포트는 포털 팀 로그에서만 공유한다. 외부 채널 전송은 실행하지 않는다.
 4. 각 변경마다 UUID requestId를 만들고 같은 요청의 재시도에만 재사용한다. 응답 유실 또는 충돌은 `daily_brief`로 먼저 확인한다. 근거 없는 성공을 보고하거나 임의 시각으로 다시 쓰지 않는다. 도구가 보이지 않으면 플러그인 새로고침과 포털 로그인을 안내한다.
